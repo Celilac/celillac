@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Igual a AppColors.background (lib/core/theme/app_colors.dart) -->
+    <color name="app_background">#0F172A</color>
+</resources>

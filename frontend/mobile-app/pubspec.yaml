@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.0
+  sdk: ^3.13.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -36,11 +36,12 @@ dependencies:
   cupertino_icons: ^1.0.8
 
   http: ^1.2.2
-  flutter_secure_storage: ^9.2.2
+  flutter_secure_storage: ^10.3.4
   mobile_scanner: ^7.0.1
   provider: ^6.1.2
   flutter_svg: ^2.0.10+1
   url_launcher: ^6.3.1
+  material_ui: ^1.12.0
 
 dev_dependencies:
   flutter_test:

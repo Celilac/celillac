@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paleta única do app — ported from the Expo screens' inline hex literals.
 class AppColors {
