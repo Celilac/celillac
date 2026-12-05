@@ -214,3 +214,12 @@ O Início **não** chama `POST /compatibility/check`, não mostra risco por prod
 ### Fora desta etapa
 - Blocos de parceiro/admin do dashboard web e criação de produtos (papéis fora do app).
 - Tema claro, acessibilidade, estados de loading/erro/vazio padronizados, ícones e splash (Etapa 8).
+
+---
+
+## 12. Plataforma e abertura (`fix/mobile-spm-material-splash`)
+
+- **Material:** widgets vêm de `package:material_ui/material_ui.dart`; não importar `package:flutter/material.dart` (obsoleto desde o Flutter 3.47). Exige Dart `^3.13`.
+- **Armazenamento seguro:** `flutter_secure_storage` `^10.3.4`, com suporte a Swift Package Manager. Antes de ir para a 11.x, é preciso que as instalações Android existentes passem pela 10.x, que migra os dados cifrados da 9.x.
+- **Abertura:** fundo `AppColors.background` com a logo em círculo claro (como o `BrandLogo`), gerada a partir de `assets/brand/logo.png`. iOS: `LaunchScreen.storyboard` + `LaunchImage.imageset`. Android até 11: `drawable/launch_background.xml` + `drawable/launch_image.png`; Android 12+: `values-v31` / `values-night-v31` + `drawable-nodpi/splash_icon.png`.
+- **Pendência:** o build Android falha porque o Flutter 3.50 exige Gradle 9.3.1 ou superior e o projeto usa 8.14.

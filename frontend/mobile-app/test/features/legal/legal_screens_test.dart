@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/features/legal/privacy_screen.dart';
 import 'package:mobile_app/features/legal/terms_screen.dart';
@@ -58,7 +58,9 @@ void main() {
   });
 
   testWidgets('rodapé dos Termos leva à Política de Privacidade e vice-versa', (tester) async {
-    tester.view.physicalSize = const Size(800, 30000);
+    // A transição de página rasteriza a rota inteira: acima de ~16k px o
+    // renderizador de teste não consegue criar o bitmap.
+    tester.view.physicalSize = const Size(800, 10000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);

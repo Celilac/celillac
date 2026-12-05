@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/api/api_exception.dart';
 import 'package:mobile_app/core/storage/recent_checks_storage.dart';
