@@ -11,6 +11,10 @@ class AppColors {
   static const textPrimary = Color(0xFFF1F5F9);
   static const textMuted = Color(0xFF64748B);
   static const textMutedLight = Color(0xFF94A3B8);
+  // Dourado da marca (ramos de trigo da logo). Texto sobre ele usa [onBrand].
+  static const brand = Color(0xFFE09B00);
+  static const brandLight = Color(0xFFF2B632);
+  static const onBrand = Color(0xFF0F172A);
   static const error = Color(0xFFEF4444);
   static const success = Color(0xFF22C55E);
 

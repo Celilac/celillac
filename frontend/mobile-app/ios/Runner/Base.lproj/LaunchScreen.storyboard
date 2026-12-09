@@ -16,11 +16,16 @@
                     <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
+                            <imageView opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" alpha="0.18" contentMode="scaleAspectFill" image="LaunchRamos" translatesAutoresizingMaskIntoConstraints="NO" id="Rm5-0a-Ram"/>
                             <imageView opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" image="LaunchImage" translatesAutoresizingMaskIntoConstraints="NO" id="YRO-k0-Ey4">
                             </imageView>
                         </subviews>
                         <color key="backgroundColor" red="0.058823529411764705" green="0.090196078431372548" blue="0.16470588235294117" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
+                            <constraint firstItem="Rm5-0a-Ram" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="Rm1-0a-Ram"/>
+                            <constraint firstItem="Rm5-0a-Ram" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="Rm2-0a-Ram"/>
+                            <constraint firstItem="Rm5-0a-Ram" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="Rm3-0a-Ram"/>
+                            <constraint firstItem="Rm5-0a-Ram" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="Rm4-0a-Ram"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="1a2-6s-vTC"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="4X2-HB-R7a"/>
                         </constraints>
@@ -33,5 +38,6 @@
     </scenes>
     <resources>
         <image name="LaunchImage" width="160" height="160"/>
+        <image name="LaunchRamos" width="941" height="1672"/>
     </resources>
 </document>
