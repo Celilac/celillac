@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Marca oficial do CeLiLac. Fonte da verdade:
 /// frontend/web-app/public/brand/logo_with_transparent_background.png

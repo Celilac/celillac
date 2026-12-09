@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Rótulo de botão que mostra um indicador de progresso ao lado do texto
 /// enquanto [busy]; o texto permanece para manter o botão identificável.
