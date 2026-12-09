@@ -141,6 +141,15 @@ Crie um pedido novo para cada método e cancele ao final.
 - [ ] **ROB-05 Troca de conta:** entrar com outra conta. Esperado: nada do usuário anterior aparece.
 - [ ] **ROB-06 Conta de parceiro** (se tiver uma): Esperado: tela "Use o painel web".
 
+## Pendências
+
+### Login biométrico (Face ID / Touch ID / biometria): ainda não implementado
+
+- **Estado (2026-12-09):** plano aprovado em `frontend/mobile-app/PLAN.md`, sem nenhum código escrito. Não há casos de teste a executar ainda.
+- **Bloqueio:** a feature depende do SPM/`material_ui` (#128) e do redesign do login (#130). Pela decisão de usar a opção 1 do plano (§9), a branch `feat/mobile-biometric-login` só é criada a partir da `develop` depois que as duas estiverem integradas. Na última verificação, as duas estavam **abertas** e a `origin/develop` não as continha.
+- **Para retomar:** confirmar que `origin/develop` contém #128 e #130, criar a branch e seguir o plano (TDD primeiro).
+- **Quando existir, acrescentar a este plano:** um bloco de casos (biometria ativada após o login, desbloqueio na abertura, cancelamento caindo para a senha, desativação no Perfil, logout limpando a preferência) e a checagem de VoiceOver e fonte ampliada na tela de login, que só dá para fazer no aparelho.
+
 ## Limitações já conhecidas (não precisa reportar)
 
 - Não há tela com a lista de favoritos: o código dela existe, mas nenhum caminho do app leva até ela.
