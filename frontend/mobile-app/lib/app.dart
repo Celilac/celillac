@@ -13,6 +13,7 @@ import 'features/auth/web_panel_required_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/onboarding/onboarding_profile_screen.dart';
 import 'shared/widgets/loading_overlay.dart';
+import 'shared/widgets/splash_screen.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -56,7 +57,7 @@ class _AuthGateState extends State<AuthGate> {
     final session = context.watch<SessionController>();
 
     if (session.isLoading) {
-      return const Scaffold(body: LoadingOverlay(message: 'Iniciando CeLiLac...'));
+      return const SplashScreen();
     }
 
     if (session.roleBlocked) {

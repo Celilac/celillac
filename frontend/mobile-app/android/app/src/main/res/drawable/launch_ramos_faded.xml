@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ramos de trigo esmaecidos sobre o fundo da marca (splash Android 11-). -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/launch_ramos"
+    android:gravity="fill_vertical|center_horizontal"
+    android:alpha="0.18" />
