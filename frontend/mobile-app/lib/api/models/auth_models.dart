@@ -5,16 +5,23 @@ class RegisterPayload {
     required this.email,
     required this.password,
     required this.role,
+    required this.termsAccepted,
   });
 
   final String email;
   final String password;
   final UserRole role;
 
+  /// Aceite explícito dos Termos de Uso / Política de Privacidade e do
+  /// consentimento LGPD Art. 11. Sempre enviado, para o servidor registrar o
+  /// que o usuário de fato marcou (e não presumir o aceite).
+  final bool termsAccepted;
+
   Map<String, dynamic> toJson() => {
         'email': email,
         'password': password,
         'role': role.wireValue,
+        'termsAccepted': termsAccepted,
       };
 }
 

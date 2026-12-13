@@ -2,6 +2,7 @@
 <!-- Splash do Android 11 ou anterior. No 12+ vale values-v31/styles.xml. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/app_background" />
+    <item android:drawable="@drawable/launch_ramos_faded" />
     <item
         android:width="160dp"
         android:height="160dp"
