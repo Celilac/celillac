@@ -92,6 +92,10 @@ Future<HomeHandle> pumpHome(
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+  // O fundo da marca anima em loop; "reduzir movimento" o deixa parado.
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   final api = backend.recorder.client(token: 'tok');
   final handle = HomeHandle(ValueNotifier(true));
   await tester.pumpWidget(

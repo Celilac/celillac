@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
 import '../../core/theme/app_colors.dart';
+import '../../shared/widgets/auth_card_scaffold.dart';
 import '../../shared/widgets/brand_logo.dart';
 import 'account_error_messages.dart';
 import 'widgets/otp_code_field.dart';
@@ -87,47 +88,83 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   Widget build(BuildContext context) {
     final canVerify = !_isBusy && _codeController.text.length == otpLength;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Verificar e-mail')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const BrandLogo(),
-              const Text(
-                'Informe o código de 6 dígitos enviado ao seu e-mail. Não recebeu? Toque em "Reenviar código".',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textMutedLight, fontSize: 14, height: 1.4),
-              ),
-              const SizedBox(height: 24),
-              KeyedSubtree(
-                key: const Key('otp-code'),
-                child: OtpCodeField(controller: _codeController, enabled: !_isBusy),
-              ),
-              const SizedBox(height: 16),
-              if (_errorMessage != null) ...[
-                StatusMessage(key: const Key('verify-error-message'), text: _errorMessage!, isError: true),
-                const SizedBox(height: 16),
-              ],
-              if (_infoMessage != null) ...[
-                StatusMessage(key: const Key('verify-info-message'), text: _infoMessage!),
-                const SizedBox(height: 16),
-              ],
-              ElevatedButton(
-                onPressed: canVerify ? _verify : null,
-                child: BusyLabel(label: 'Verificar e-mail', busy: _isVerifying),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: _isBusy ? null : _resend,
-                child: BusyLabel(label: 'Reenviar código', busy: _isResending),
-              ),
-            ],
+    return AuthCardScaffold(
+      children: [
+        const Center(child: BrandLogo(size: 88)),
+        const Text(
+          'Verificar e-mail',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
           ),
         ),
-      ),
+        const SizedBox(height: 6),
+        const Text(
+          'Informe o código de 6 dígitos enviado ao seu e-mail. Não recebeu? Toque em "Reenviar código".',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: AppColors.textMutedLight,
+            fontSize: 14,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 24),
+        KeyedSubtree(
+          key: const Key('otp-code'),
+          child: OtpCodeField(
+            controller: _codeController,
+            enabled: !_isBusy,
+            label: 'Código de 6 dígitos',
+            focusedBorder: authFocusedBorder,
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (_errorMessage != null) ...[
+          Semantics(
+            liveRegion: true,
+            child: StatusMessage(
+              key: const Key('verify-error-message'),
+              text: _errorMessage!,
+              isError: true,
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (_infoMessage != null) ...[
+          Semantics(
+            liveRegion: true,
+            child: StatusMessage(
+              key: const Key('verify-info-message'),
+              text: _infoMessage!,
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+        ElevatedButton(
+          style: authPrimaryButtonStyle(isLoading: _isVerifying),
+          onPressed: canVerify ? _verify : null,
+          child: BusyLabel(
+            label: 'Verificar e-mail',
+            busy: _isVerifying,
+            color: AppColors.onBrand,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.brandLight,
+            minimumSize: const Size(48, 48),
+          ),
+          onPressed: _isBusy ? null : _resend,
+          child: BusyLabel(
+            label: 'Reenviar código',
+            busy: _isResending,
+            color: AppColors.brandLight,
+          ),
+        ),
+      ],
     );
   }
 }
