@@ -14,6 +14,7 @@ import '../legal/privacy_screen.dart';
 import '../legal/terms_screen.dart';
 import '../../shared/widgets/brand_backdrop.dart';
 import '../../shared/widgets/brand_logo.dart';
+import '../../shared/widgets/password_checklist.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key, required this.onNavigateToLogin});
@@ -277,7 +278,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   style: const TextStyle(color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: 10),
-                _PasswordChecklist(password: _passwordController.text),
+                PasswordChecklist(password: _passwordController.text),
                 const SizedBox(height: 14),
                 TextField(
                   controller: _confirmController,
@@ -490,79 +491,6 @@ class _RoleBadge extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Checklist em tempo real da regra de senha forte (mesma regra de
-/// `isStrongPassword`, apenas decomposta para dar feedback antes do envio).
-class _PasswordChecklist extends StatelessWidget {
-  const _PasswordChecklist({required this.password});
-
-  final String password;
-
-  @override
-  Widget build(BuildContext context) {
-    final rules = <(String, bool)>[
-      ('8+ caracteres', password.length >= 8),
-      ('Maiúscula', RegExp(r'[A-Z]').hasMatch(password)),
-      ('Minúscula', RegExp(r'[a-z]').hasMatch(password)),
-      ('Número', RegExp(r'\d').hasMatch(password)),
-      ('Símbolo', RegExp(r'[^A-Za-z\d]').hasMatch(password)),
-    ];
-    final met = rules.where((r) => r.$2).length;
-    final started = password.isNotEmpty;
-
-    return Semantics(
-      container: true,
-      label: 'Requisitos da senha: $met de ${rules.length} atendidos',
-      child: Column(
-        key: const Key('password-checklist'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(2),
-            child: LinearProgressIndicator(
-              value: met / rules.length,
-              minHeight: 4,
-              backgroundColor: AppColors.border,
-              color: met == rules.length ? AppColors.success : AppColors.brand,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 12,
-            runSpacing: 4,
-            children: [
-              for (final (label, ok) in rules)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      ok ? Icons.check_circle : Icons.circle_outlined,
-                      size: 14,
-                      color: ok
-                          ? AppColors.success
-                          : started
-                          ? AppColors.textMutedLight
-                          : AppColors.textMuted,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: ok
-                            ? AppColors.textPrimary
-                            : AppColors.textMutedLight,
-                      ),
-                    ),
-                  ],
-                ),
-            ],
           ),
         ],
       ),

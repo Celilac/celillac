@@ -37,6 +37,10 @@ Future<void> pumpWithApi(WidgetTester tester, ApiClient api, Widget home) async 
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+  // O fundo da marca anima em loop; "reduzir movimento" o deixa parado.
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   await tester.pumpWidget(
     Provider<ApiClient>.value(value: api, child: MaterialApp(home: home)),
   );

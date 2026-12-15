@@ -13,11 +13,15 @@ class OtpCodeField extends StatelessWidget {
     required this.controller,
     required this.enabled,
     this.hint = '000000',
+    this.label,
+    this.focusedBorder,
   });
 
   final TextEditingController controller;
   final bool enabled;
   final String hint;
+  final String? label;
+  final InputBorder? focusedBorder;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +36,14 @@ class OtpCodeField extends StatelessWidget {
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(otpLength),
       ],
-      decoration: InputDecoration(hintText: hint, counterText: ''),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: AppColors.textMutedLight),
+        floatingLabelStyle: const TextStyle(color: AppColors.brandLight),
+        hintText: hint,
+        counterText: '',
+        focusedBorder: focusedBorder,
+      ),
       style: const TextStyle(
         color: AppColors.textPrimary,
         fontSize: 22,
