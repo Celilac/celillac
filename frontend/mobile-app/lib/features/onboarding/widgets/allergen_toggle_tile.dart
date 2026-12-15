@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../api/models/enums.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/allergen_pictogram.dart';
 import 'severity_selector.dart';
 
 class AllergenToggleTile extends StatelessWidget {
@@ -24,40 +25,76 @@ class AllergenToggleTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        color: isSelected
+            ? AppColors.brand.withValues(alpha: 0.10)
+            : AppColors.surface.withValues(alpha: 0.78),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isSelected
+              ? AppColors.brand.withValues(alpha: 0.7)
+              : Colors.white.withValues(alpha: 0.08),
+          width: isSelected ? 1.5 : 1,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          InkWell(
-            onTap: onToggle,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              color: isSelected ? const Color(0xFF1D3A5E) : Colors.transparent,
-              child: Row(
-                children: [
-                  Text(allergen.emoji, style: const TextStyle(fontSize: 24)),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      allergen.label,
-                      style: const TextStyle(
-                        color: Color(0xFFE2E8F0),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+          Semantics(
+            button: true,
+            selected: isSelected,
+            label: allergen.label,
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: onToggle,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      alignment: Alignment.center,
+                      child: AllergenPictogram(allergen: allergen, size: 26),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        allergen.label,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    isSelected ? '✓' : '+',
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isSelected ? AppColors.brand : Colors.transparent,
+                        border: Border.all(
+                          color: isSelected
+                              ? AppColors.brand
+                              : AppColors.textMutedLight.withValues(alpha: 0.6),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Icon(
+                        isSelected ? Icons.check : Icons.add,
+                        size: 18,
+                        color: isSelected
+                            ? AppColors.onBrand
+                            : AppColors.textMutedLight,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
