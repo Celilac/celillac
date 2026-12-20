@@ -5,8 +5,8 @@ import 'api/api_client.dart';
 import 'core/auth/session_controller.dart';
 import 'core/links/external_link_launcher.dart';
 import 'core/storage/recent_checks_storage.dart';
-import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/food_profile_error_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
 import 'features/auth/web_panel_required_screen.dart';
@@ -76,33 +76,10 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     if (session.foodProfileError != null) {
-      return Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Não foi possível verificar seu perfil alimentar.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Verifique sua conexão e tente novamente.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
-                ),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: session.refreshFoodProfileStatus,
-                  child: const Text('Tentar novamente'),
-                ),
-              ],
-            ),
-          ),
-        ),
+      return FoodProfileErrorScreen(
+        error: session.foodProfileError!,
+        onRetry: session.refreshFoodProfileStatus,
+        onLogout: session.logout,
       );
     }
 
