@@ -20,10 +20,12 @@ class AppColors {
 
   // Escala de severidade (onboarding + RestrictionChip)
   static const severityLifestyle = Color(0xFF6366F1);
+  static const severityLifestyleFill = Color(0xFF4F46E5);
   static const severityLow = Color(0xFF22C55E);
   static const severityMedium = Color(0xFFF59E0B);
   static const severityHigh = Color(0xFFF97316);
   static const severityFatal = Color(0xFFEF4444);
+  static const severityFatalFill = Color(0xFFC81E1E);
 
   // Fundos do AlertBanner (paleta distinta da escala de severidade)
   static const riskSafeBg = Color(0xFF166534);

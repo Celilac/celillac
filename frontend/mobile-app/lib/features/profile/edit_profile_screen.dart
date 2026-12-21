@@ -2,13 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
-import '../../api/models/enums.dart';
 import '../../api/models/food_profile_models.dart';
 import '../../core/auth/session_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/loading_overlay.dart';
-import '../onboarding/allergen_catalog.dart';
-import '../onboarding/widgets/allergen_toggle_tile.dart';
+import '../onboarding/widgets/food_profile_form.dart';
+import 'consumer_error_messages.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key, this.initialProfile});
@@ -20,10 +19,12 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  final Map<AllergenType, SeverityLevel?> _selected = {};
-  bool _acceptsCrossContamination = false;
+  List<Restriction> _initialRestrictions = const [];
+  bool _initialAcceptsCrossContamination = false;
   bool _isLoading = false;
   bool _isSaving = false;
+  String? _loadError;
+  String? _saveError;
 
   @override
   void initState() {
@@ -36,16 +37,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   void _populateFromProfile(FoodProfile profile) {
-    for (final r in profile.restrictions) {
-      _selected[r.allergen] = r.severity;
-    }
-    _acceptsCrossContamination = profile.acceptsCrossContamination;
+    _initialRestrictions = List<Restriction>.from(profile.restrictions);
+    _initialAcceptsCrossContamination = profile.acceptsCrossContamination;
   }
 
   Future<void> _loadCurrentProfile() async {
     final userId = context.read<SessionController>().user?.id;
     if (userId == null) return;
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
     try {
       final apiClient = context.read<ApiClient>();
       final profile = await apiClient.getFoodProfile(userId);
@@ -54,46 +56,38 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           _populateFromProfile(profile);
         });
       }
-    } catch (_) {
+    } catch (err) {
+      if (mounted) {
+        setState(() => _loadError = ConsumerErrorMessages.generic(err));
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  void _toggleAllergen(AllergenType allergen) {
-    setState(() {
-      if (_selected.containsKey(allergen)) {
-        _selected.remove(allergen);
-      } else {
-        _selected[allergen] = SeverityLevel.medium;
-      }
-    });
-  }
-
-  void _setSeverity(AllergenType allergen, SeverityLevel severity) {
-    setState(() => _selected[allergen] = severity);
-  }
-
-  List<Restriction> get _selectedList => _selected.entries
-      .where((entry) => entry.value != null)
-      .map((entry) => Restriction(allergen: entry.key, severity: entry.value!))
-      .toList();
-
-  Future<void> _handleSave() async {
+  Future<void> _handleSave(
+    List<Restriction> restrictions,
+    bool acceptsCrossContamination,
+  ) async {
+    if (_isSaving) return;
     final userId = context.read<SessionController>().user?.id;
     if (userId == null) return;
 
-    setState(() => _isSaving = true);
+    setState(() {
+      _isSaving = true;
+      _saveError = null;
+    });
     try {
       final apiClient = context.read<ApiClient>();
       final payload = FoodProfilePayload(
         userId: userId,
-        restrictions: _selectedList,
-        acceptsCrossContamination: _acceptsCrossContamination,
+        restrictions: restrictions,
+        acceptsCrossContamination: acceptsCrossContamination,
       );
 
       final updated = await apiClient.updateFoodProfile(userId, payload);
       if (!mounted) return;
+      setState(() => _isSaving = false);
 
       if (updated.requiresHistoryRevalidation) {
         await showDialog<void>(
@@ -115,15 +109,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Perfil alimentar atualizado com sucesso!')),
+          const SnackBar(
+            content: Text('Perfil alimentar atualizado com sucesso!'),
+          ),
         );
         Navigator.pop(context, true);
       }
     } catch (err) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Falha ao atualizar perfil alimentar.')),
-        );
+        setState(() => _saveError = ConsumerErrorMessages.saveFoodProfile(err));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -136,52 +130,67 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       appBar: AppBar(
         title: const Text('Editar Perfil Alimentar'),
       ),
-      body: _isLoading || _isSaving
-          ? const LoadingOverlay(message: 'Salvando restrições...')
-          : SafeArea(
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  const Text(
-                    'Selecione suas restrições e severidades:',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                  ),
-                  const SizedBox(height: 16),
-                  ...onboardingAllergens.map(
-                    (item) => AllergenToggleTile(
-                      allergen: item,
-                      selectedSeverity: _selected[item],
-                      onToggle: () => _toggleAllergen(item),
-                      onSeveritySelected: (s) => _setSeverity(item, s),
+      body: _isLoading
+          ? const LoadingOverlay(message: 'Carregando perfil...')
+          : _loadError != null
+              ? SafeArea(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            size: 40,
+                            color: AppColors.error,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _loadError!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 15,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          OutlinedButton(
+                            onPressed: _loadCurrentProfile,
+                            child: const Text('Tentar novamente'),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  SwitchListTile(
-                    title: const Text('Aceita traços / contaminação cruzada', style: TextStyle(color: AppColors.textPrimary)),
-                    subtitle: const Text(
-                      'Marque apenas se seu médico liberar o consumo de alimentos com traços.',
-                      style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                )
+              : AbsorbPointer(
+                  absorbing: _isSaving,
+                  child: FoodProfileForm(
+                    initialRestrictions: _initialRestrictions,
+                    initialAcceptsCrossContamination:
+                        _initialAcceptsCrossContamination,
+                    header: const Padding(
+                      padding: EdgeInsets.only(bottom: 14),
+                      child: Text(
+                        'Ajuste seus alérgenos, o tipo de condição e o nível de gravidade.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textMutedLight,
+                          height: 1.4,
+                        ),
+                      ),
                     ),
-                    value: _acceptsCrossContamination,
-                    activeTrackColor: AppColors.primary,
-                    onChanged: (val) => setState(() => _acceptsCrossContamination = val),
+                    showPresets: false,
+                    submitLabel: 'Salvar Alterações',
+                    isSubmitting: _isSaving,
+                    errorMessage: _saveError,
+                    onClearError: () {
+                      if (_saveError != null) setState(() => _saveError = null);
+                    },
+                    onSubmit: _handleSave,
                   ),
-                  const SizedBox(height: 30),
-                  ElevatedButton(
-                    onPressed: _handleSave,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: const Text(
-                      'Salvar Perfil',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                ),
     );
   }
 }

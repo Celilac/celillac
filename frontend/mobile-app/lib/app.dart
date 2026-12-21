@@ -88,7 +88,10 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     if (session.hasFoodProfile == false) {
-      return OnboardingProfileScreen(onComplete: session.refreshFoodProfileStatus);
+      return OnboardingProfileScreen(
+        onComplete: session.refreshFoodProfileStatus,
+        onLogout: session.logout,
+      );
     }
 
     return const HomeShell();

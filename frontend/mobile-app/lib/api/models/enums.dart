@@ -45,6 +45,27 @@ enum SeverityLevel {
   }
 }
 
+enum RestrictionType {
+  allergy('ALLERGY', 'Alergia'),
+  intolerance('INTOLERANCE', 'Intolerância'),
+  medicalRestriction('MEDICAL_RESTRICTION', 'Restrição médica'),
+  dietaryPreference('DIETARY_PREFERENCE', 'Preferência alimentar'),
+  lifestyle('LIFESTYLE', 'Estilo de vida');
+
+  const RestrictionType(this.wireValue, this.label);
+
+  final String wireValue;
+  final String label;
+
+  static RestrictionType fromWire(String? value) {
+    if (value == null) return RestrictionType.allergy;
+    return RestrictionType.values.firstWhere(
+      (e) => e.wireValue == value,
+      orElse: () => RestrictionType.allergy,
+    );
+  }
+}
+
 enum RiskLevel {
   safe('SAFE'),
   warning('WARNING'),

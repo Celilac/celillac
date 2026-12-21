@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><!-- Ícone provisório (D3): substituir pelo oficial mantendo o nome do arquivo. -->
-<circle cx="32" cy="32" r="29" fill="#FFFFFF" stroke="#334155" stroke-width="3"/>
-<g fill="#334155" stroke="#334155" stroke-width="2" stroke-linecap="round"><path d="M12 32c8-12 22-14 32-4l8-8v24l-8-8c-10 10-24 8-32-4z" fill="none"/><circle cx="22" cy="30" r="2"/></g>
-<line x1="10" y1="54" x2="54" y2="10" stroke="#B91C1C" stroke-width="5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><!-- Ícone provisório limpo (D3): substituir pelo oficial mantendo o nome do arquivo. -->
+<g fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 32c9-13 24-15 35-4l9-9v26l-9-9c-11 11-26 9-35-4z"/>
+  <circle cx="22" cy="30" r="2.8" fill="#FFFFFF" stroke="none"/>
+</g></svg>
