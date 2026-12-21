@@ -2,71 +2,62 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
-import '../../api/models/enums.dart';
+import '../../api/api_exception.dart';
 import '../../api/models/food_profile_models.dart';
 import '../../core/auth/session_controller.dart';
 import '../../core/theme/app_colors.dart';
-import '../../shared/widgets/auth_card_scaffold.dart';
 import '../../shared/widgets/brand_backdrop.dart';
 import '../../shared/widgets/brand_logo.dart';
-import '../../shared/widgets/loading_overlay.dart';
-import '../../shared/widgets/restriction_chip.dart';
-import 'allergen_catalog.dart';
-import 'widgets/allergen_toggle_tile.dart';
+import '../profile/consumer_error_messages.dart';
+import 'widgets/food_profile_form.dart';
 
 class OnboardingProfileScreen extends StatefulWidget {
-  const OnboardingProfileScreen({super.key, required this.onComplete});
+  const OnboardingProfileScreen({
+    super.key,
+    required this.onComplete,
+    this.onLogout,
+  });
 
   final VoidCallback onComplete;
+  final VoidCallback? onLogout;
 
   @override
-  State<OnboardingProfileScreen> createState() => _OnboardingProfileScreenState();
+  State<OnboardingProfileScreen> createState() =>
+      _OnboardingProfileScreenState();
 }
 
 class _OnboardingProfileScreenState extends State<OnboardingProfileScreen> {
-  final Map<AllergenType, SeverityLevel?> _selected = {};
-  bool _isLoading = false;
+  bool _isSubmitting = false;
+  String? _error;
 
-  void _toggleAllergen(AllergenType allergen) {
-    setState(() {
-      if (_selected.containsKey(allergen)) {
-        _selected.remove(allergen);
-      } else {
-        _selected[allergen] = SeverityLevel.medium;
-      }
-    });
+  void _clearError() {
+    if (_error != null) setState(() => _error = null);
   }
 
-  void _setSeverity(AllergenType allergen, SeverityLevel severity) {
-    setState(() => _selected[allergen] = severity);
-  }
-
-  List<Restriction> get _selectedList => _selected.entries
-      .where((entry) => entry.value != null)
-      .map((entry) => Restriction(allergen: entry.key, severity: entry.value!))
-      .toList();
-
-  Future<void> _handleSave() async {
-    final selectedList = _selectedList;
-    if (selectedList.isEmpty) {
-      _showMessage('Atenção', 'Selecione pelo menos uma restrição alimentar.');
-      return;
-    }
+  Future<void> _handleSave(
+    List<Restriction> restrictions,
+    bool acceptsCrossContamination,
+  ) async {
+    if (_isSubmitting) return;
     final session = context.read<SessionController>();
     final userId = session.user?.id;
     if (userId == null) return;
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isSubmitting = true;
+      _error = null;
+    });
     try {
       final apiClient = context.read<ApiClient>();
       final profile = await apiClient.createFoodProfile(
         FoodProfilePayload(
           userId: userId,
-          restrictions: selectedList,
-          acceptsCrossContamination: false,
+          restrictions: restrictions,
+          acceptsCrossContamination: acceptsCrossContamination,
         ),
       );
       if (!mounted) return;
+      setState(() => _isSubmitting = false);
       if (profile.requiresHistoryRevalidation) {
         await showDialog<void>(
           context: context,
@@ -84,24 +75,133 @@ class _OnboardingProfileScreenState extends State<OnboardingProfileScreen> {
           ),
         );
       }
-      widget.onComplete();
+      if (mounted) widget.onComplete();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.isConflict) {
+        // Perfil já existe no backend (ex.: criado em outro dispositivo): sincroniza o gate.
+        widget.onComplete();
+        return;
+      }
+      setState(() => _error = ConsumerErrorMessages.saveFoodProfile(e));
     } catch (err) {
       if (mounted) {
-        _showMessage('Erro', 'Não foi possível salvar o perfil.');
+        setState(() => _error = ConsumerErrorMessages.saveFoodProfile(err));
       }
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
-  void _showMessage(String title, String message) {
-    showDialog<void>(
+  Future<void> _confirmLogout() async {
+    final onLogout = widget.onLogout;
+    if (onLogout == null || _isSubmitting) return;
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
+        title: const Text('Sair da conta'),
+        content: const Text(
+          'Deseja encerrar a sessão e entrar com outra conta?',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(
+              'Sair',
+              style: TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      onLogout();
+    }
+  }
+
+  Widget _buildTopBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 12, 4),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.brand.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppColors.brand.withValues(alpha: 0.4),
+              ),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.shield_outlined,
+                  size: 14,
+                  color: AppColors.brandLight,
+                ),
+                SizedBox(width: 6),
+                Text(
+                  'Passo 2 de 2',
+                  style: TextStyle(
+                    color: AppColors.brandLight,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Spacer(),
+          if (widget.onLogout != null)
+            TextButton.icon(
+              key: const Key('onboarding-logout'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 44),
+                foregroundColor: AppColors.textMutedLight,
+              ),
+              onPressed: _isSubmitting ? null : _confirmLogout,
+              icon: const Icon(Icons.logout, size: 18),
+              label: const Text(
+                'Sair',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return const Padding(
+      padding: EdgeInsets.only(bottom: 18),
+      child: Column(
+        children: [
+          Center(child: BrandLogo(size: 44)),
+          Text(
+            'Seu Perfil Alimentar',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'Escolha o que evitar e o nível de risco.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColors.textMutedLight,
+              height: 1.35,
+            ),
+          ),
         ],
       ),
     );
@@ -109,70 +209,53 @@ class _OnboardingProfileScreenState extends State<OnboardingProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final selectedList = _selectedList;
     return Scaffold(
       body: BrandBackdrop(
         scale: 1.35,
-        opacity: 0.22,
-        drift: true,
+        opacity: 0.11,
+        drift: false,
         child: Stack(
           children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.35, 1.0],
+                      colors: [
+                        AppColors.background.withValues(alpha: 0.78),
+                        AppColors.background.withValues(alpha: 0.25),
+                        AppColors.background.withValues(alpha: 0.65),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
             SafeArea(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
+              bottom: false,
+              child: Column(
                 children: [
-                  const Center(child: BrandLogo(size: 72)),
-                  const Text(
-                    'Seu Perfil Alimentar',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                  _buildTopBar(),
+                  Expanded(
+                    child: AbsorbPointer(
+                      absorbing: _isSubmitting,
+                      child: FoodProfileForm(
+                        header: _buildHeader(),
+                        showPresets: true,
+                        submitLabel: 'Salvar e Começar',
+                        isSubmitting: _isSubmitting,
+                        errorMessage: _error,
+                        onClearError: _clearError,
+                        onSubmit: _handleSave,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Selecione seus alérgenos e a gravidade de cada restrição',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: AppColors.textMutedLight,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  ...onboardingAllergens.map(
-                    (allergen) => AllergenToggleTile(
-                      allergen: allergen,
-                      selectedSeverity: _selected[allergen],
-                      onToggle: () => _toggleAllergen(allergen),
-                      onSeveritySelected: (severity) => _setSeverity(allergen, severity),
-                    ),
-                  ),
-                  if (selectedList.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Resumo das restrições:',
-                      style: TextStyle(color: AppColors.textMutedLight, fontSize: 13),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      children: selectedList
-                          .map((r) => RestrictionChip(allergen: r.allergen, severity: r.severity))
-                          .toList(),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    style: authPrimaryButtonStyle(isLoading: _isLoading),
-                    onPressed: _isLoading ? null : _handleSave,
-                    child: const Text('Salvar e Começar'),
                   ),
                 ],
               ),
             ),
-            if (_isLoading) const LoadingOverlay(message: 'Salvando perfil...'),
           ],
         ),
       ),

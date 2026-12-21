@@ -65,22 +65,24 @@ class _BrandBackdropState extends State<BrandBackdrop>
       children: [
         const ColoredBox(color: AppColors.background),
         Positioned.fill(
-          child: IgnorePointer(
-            child: Opacity(
-              opacity: widget.opacity,
-              child: AnimatedBuilder(
-                animation: _controller,
-                child: art,
-                builder: (context, child) {
-                  final t = Curves.easeInOut.transform(_controller.value);
-                  return Transform.translate(
-                    offset: Offset(0, (t - 0.5) * 24),
-                    child: Transform.scale(
-                      scale: widget.scale + t * 0.04,
-                      child: child,
-                    ),
-                  );
-                },
+          child: RepaintBoundary(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: widget.opacity,
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  child: art,
+                  builder: (context, child) {
+                    final t = Curves.easeInOut.transform(_controller.value);
+                    return Transform.translate(
+                      offset: Offset(0, (t - 0.5) * 24),
+                      child: Transform.scale(
+                        scale: widget.scale + t * 0.04,
+                        child: child,
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),

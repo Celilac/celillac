@@ -20,4 +20,19 @@ class ConsumerErrorMessages {
     if (error.isUnauthorized) return sessionExpired;
     return _fallback;
   }
+
+  static String saveFoodProfile(Object error) {
+    if (error is! ApiException) {
+      return 'Não foi possível salvar o perfil alimentar. Tente novamente.';
+    }
+    if (error.isServiceUnavailable) {
+      return ApiException.serviceUnavailableMessage;
+    }
+    if (error.isTooManyRequests) return AccountErrorMessages.rateLimited;
+    if (error.isUnauthorized) return sessionExpired;
+    if (error.isBadRequest) {
+      return 'Verifique o tipo e a gravidade das restrições selecionadas e tente novamente.';
+    }
+    return 'Não foi possível salvar o perfil alimentar. Tente novamente.';
+  }
 }
