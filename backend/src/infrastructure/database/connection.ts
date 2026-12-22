@@ -1,4 +1,4 @@
-﻿// backend/src/infrastructure/database/connection.ts
+// backend/src/infrastructure/database/connection.ts
 import { Pool } from 'pg';
 
 /**
@@ -163,6 +163,7 @@ export async function testDatabaseConnection(): Promise<void> {
         logo_url TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
       ALTER TABLE partners ADD COLUMN IF NOT EXISTS logo_url TEXT;
       ALTER TABLE partners ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
       ALTER TABLE partners ADD COLUMN IF NOT EXISTS legal_nature VARCHAR(10) DEFAULT 'PJ';
@@ -173,6 +174,11 @@ export async function testDatabaseConnection(): Promise<void> {
       ALTER TABLE partners ADD COLUMN IF NOT EXISTS responsible_name VARCHAR(255);
       CREATE INDEX IF NOT EXISTS idx_partners_legal_nature ON partners(legal_nature);
       CREATE INDEX IF NOT EXISTS idx_partners_document_number ON partners(document_number);
+      UPDATE partners
+      SET document_number = cnpj,
+          document_type = 'CNPJ',
+          legal_nature = 'PJ'
+      WHERE cnpj IS NOT NULL AND document_number IS NULL;
     `, 'Tabelas consumers e partners');
 
     // 5. Categorias de Produtos

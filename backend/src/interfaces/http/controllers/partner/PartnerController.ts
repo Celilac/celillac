@@ -86,226 +86,285 @@ export class PartnerController extends BaseController {
   }
 
   async update(req: Request, res: Response): Promise<void> {
-    const userId = req.user?.id;
-    const { id } = req.params;
-    const { 
-      name, cnpj, description, address, phone, type, city, state, deliveryRegion, logoUrl,
-      legalNature, documentNumber, documentType, documentUrl, companyName, responsibleName
-    } = req.body;
+    try {
+      const userId = req.user?.id;
+      const { id } = req.params;
+      const { 
+        name, cnpj, description, address, phone, type, city, state, deliveryRegion, logoUrl,
+        legalNature, documentNumber, documentType, documentUrl, companyName, responsibleName
+      } = req.body;
 
-    if (!userId) {
-      this.unauthorized(res, 'Usuário não autenticado.');
-      return;
+      if (!userId) {
+        this.unauthorized(res, 'Usuário não autenticado.');
+        return;
+      }
+
+      const result = await this.updatePartnerUseCase.execute({
+        partnerId: id,
+        userId,
+        name,
+        cnpj,
+        legalNature,
+        documentNumber,
+        documentType,
+        documentUrl,
+        companyName,
+        responsibleName,
+        description,
+        address,
+        phone,
+        type,
+        city,
+        state,
+        deliveryRegion,
+        logoUrl,
+      });
+
+      if (result.isFailure) {
+        this.badRequest(res, result.getError());
+        return;
+      }
+      this.ok(res);
+    } catch (error: any) {
+      if (error?.code === '23505' && (error?.constraint?.includes('cnpj') || error?.constraint?.includes('document_number'))) {
+        this.badRequest(res, 'Já existe um estabelecimento cadastrado com este documento fiscal.');
+        return;
+      }
+      console.error('[PartnerController.update] Erro inesperado:', error);
+      this.serverError(res, 'Erro interno ao atualizar estabelecimento.');
     }
-
-    const result = await this.updatePartnerUseCase.execute({
-      partnerId: id,
-      userId,
-      name,
-      cnpj,
-      legalNature,
-      documentNumber,
-      documentType,
-      documentUrl,
-      companyName,
-      responsibleName,
-      description,
-      address,
-      phone,
-      type,
-      city,
-      state,
-      deliveryRegion,
-      logoUrl,
-    });
-
-    if (result.isFailure) {
-      this.badRequest(res, result.getError());
-      return;
-    }
-    this.ok(res);
   }
 
   async submitForReview(req: Request, res: Response): Promise<void> {
-    const userId = req.user?.id;
-    const { id } = req.params;
+    try {
+      const userId = req.user?.id;
+      const { id } = req.params;
 
-    if (!userId) {
-      this.unauthorized(res, 'Usuário não autenticado.');
-      return;
+      if (!userId) {
+        this.unauthorized(res, 'Usuário não autenticado.');
+        return;
+      }
+
+      const result = await this.submitPartnerForReviewUseCase.execute({
+        partnerId: id,
+        userId,
+      });
+
+      if (result.isFailure) {
+        this.badRequest(res, result.getError());
+        return;
+      }
+      this.ok(res);
+    } catch (error) {
+      console.error('[PartnerController.submitForReview] Erro inesperado:', error);
+      this.serverError(res, 'Erro interno ao submeter estabelecimento para revisão.');
     }
-
-    const result = await this.submitPartnerForReviewUseCase.execute({
-      partnerId: id,
-      userId,
-    });
-
-    if (result.isFailure) {
-      this.badRequest(res, result.getError());
-      return;
-    }
-    this.ok(res);
   }
 
   async updateOperationalStatus(req: Request, res: Response): Promise<void> {
-    const userId = req.user?.id;
-    const { id } = req.params;
-    const { status } = req.body;
+    try {
+      const userId = req.user?.id;
+      const { id } = req.params;
+      const { status } = req.body;
 
-    if (!userId) {
-      this.unauthorized(res, 'Usuário não autenticado.');
-      return;
+      if (!userId) {
+        this.unauthorized(res, 'Usuário não autenticado.');
+        return;
+      }
+
+      const result = await this.updatePartnerOperationalStatusUseCase.execute({
+        partnerId: id,
+        userId,
+        status,
+      });
+
+      if (result.isFailure) {
+        this.badRequest(res, result.getError());
+        return;
+      }
+      this.ok(res);
+    } catch (error) {
+      console.error('[PartnerController.updateOperationalStatus] Erro inesperado:', error);
+      this.serverError(res, 'Erro interno ao atualizar status operacional do estabelecimento.');
     }
-
-    const result = await this.updatePartnerOperationalStatusUseCase.execute({
-      partnerId: id,
-      userId,
-      status,
-    });
-
-    if (result.isFailure) {
-      this.badRequest(res, result.getError());
-      return;
-    }
-    this.ok(res);
   }
 
   async approve(req: Request, res: Response): Promise<void> {
-    const adminUserId = req.user?.id;
-    const { id } = req.params;
+    try {
+      const adminUserId = req.user?.id;
+      const { id } = req.params;
 
-    if (!adminUserId) {
-      this.unauthorized(res, 'Usuário não autenticado.');
-      return;
+      if (!adminUserId) {
+        this.unauthorized(res, 'Usuário não autenticado.');
+        return;
+      }
+
+      const result = await this.approvePartnerUseCase.execute({
+        partnerId: id,
+        adminUserId,
+      });
+
+      if (result.isFailure) {
+        this.badRequest(res, result.getError());
+        return;
+      }
+      this.ok(res);
+    } catch (error) {
+      console.error('[PartnerController.approve] Erro inesperado:', error);
+      this.serverError(res, 'Erro interno ao aprovar estabelecimento.');
     }
-
-    const result = await this.approvePartnerUseCase.execute({
-      partnerId: id,
-      adminUserId,
-    });
-
-    if (result.isFailure) {
-      this.badRequest(res, result.getError());
-      return;
-    }
-    this.ok(res);
   }
 
   async reject(req: Request, res: Response): Promise<void> {
-    const adminUserId = req.user?.id;
-    const { id } = req.params;
-    const { reason } = req.body;
+    try {
+      const adminUserId = req.user?.id;
+      const { id } = req.params;
+      const { reason } = req.body;
 
-    if (!adminUserId) {
-      this.unauthorized(res, 'Usuário não autenticado.');
-      return;
+      if (!adminUserId) {
+        this.unauthorized(res, 'Usuário não autenticado.');
+        return;
+      }
+
+      const result = await this.rejectPartnerUseCase.execute({
+        partnerId: id,
+        adminUserId,
+        reason,
+      });
+
+      if (result.isFailure) {
+        this.badRequest(res, result.getError());
+        return;
+      }
+      this.ok(res);
+    } catch (error) {
+      console.error('[PartnerController.reject] Erro inesperado:', error);
+      this.serverError(res, 'Erro interno ao rejeitar estabelecimento.');
     }
-
-    const result = await this.rejectPartnerUseCase.execute({
-      partnerId: id,
-      adminUserId,
-      reason,
-    });
-
-    if (result.isFailure) {
-      this.badRequest(res, result.getError());
-      return;
-    }
-    this.ok(res);
   }
 
   async suspend(req: Request, res: Response): Promise<void> {
-    const adminUserId = req.user?.id;
-    const { id } = req.params;
-    const { reason } = req.body;
+    try {
+      const adminUserId = req.user?.id;
+      const { id } = req.params;
+      const { reason } = req.body;
 
-    if (!adminUserId) {
-      this.unauthorized(res, 'Usuário não autenticado.');
-      return;
+      if (!adminUserId) {
+        this.unauthorized(res, 'Usuário não autenticado.');
+        return;
+      }
+
+      const result = await this.suspendPartnerUseCase.execute({
+        partnerId: id,
+        adminUserId,
+        reason,
+      });
+
+      if (result.isFailure) {
+        this.badRequest(res, result.getError());
+        return;
+      }
+      this.ok(res);
+    } catch (error) {
+      console.error('[PartnerController.suspend] Erro inesperado:', error);
+      this.serverError(res, 'Erro interno ao suspender estabelecimento.');
     }
-
-    const result = await this.suspendPartnerUseCase.execute({
-      partnerId: id,
-      adminUserId,
-      reason,
-    });
-
-    if (result.isFailure) {
-      this.badRequest(res, result.getError());
-      return;
-    }
-    this.ok(res);
   }
 
   async reactivate(req: Request, res: Response): Promise<void> {
-    const adminUserId = req.user?.id;
-    const { id } = req.params;
+    try {
+      const adminUserId = req.user?.id;
+      const { id } = req.params;
 
-    if (!adminUserId) {
-      this.unauthorized(res, 'Usuário não autenticado.');
-      return;
+      if (!adminUserId) {
+        this.unauthorized(res, 'Usuário não autenticado.');
+        return;
+      }
+
+      const result = await this.reactivatePartnerUseCase.execute({
+        partnerId: id,
+        adminUserId,
+      });
+
+      if (result.isFailure) {
+        this.badRequest(res, result.getError());
+        return;
+      }
+      this.ok(res);
+    } catch (error) {
+      console.error('[PartnerController.reactivate] Erro inesperado:', error);
+      this.serverError(res, 'Erro interno ao reativar estabelecimento.');
     }
-
-    const result = await this.reactivatePartnerUseCase.execute({
-      partnerId: id,
-      adminUserId,
-    });
-
-    if (result.isFailure) {
-      this.badRequest(res, result.getError());
-      return;
-    }
-    this.ok(res);
   }
 
   async getPartner(req: Request, res: Response): Promise<void> {
-    const { id } = req.params;
-    const requesterId = req.user?.id;
+    try {
+      const { id } = req.params;
+      const requesterId = req.user?.id;
 
-    const result = await this.getPartnerUseCase.execute({ partnerId: id, requesterId });
-    if (result.isFailure) {
-      this.notFound(res, result.getError());
-      return;
+      const result = await this.getPartnerUseCase.execute({ partnerId: id, requesterId });
+      if (result.isFailure) {
+        this.notFound(res, result.getError());
+        return;
+      }
+      this.ok(res, result.getValue());
+    } catch (error) {
+      console.error('[PartnerController.getPartner] Erro inesperado:', error);
+      this.serverError(res, 'Erro interno ao consultar estabelecimento.');
     }
-    this.ok(res, result.getValue());
   }
 
   async listUserPartners(req: Request, res: Response): Promise<void> {
-    const userId = req.user?.id;
-    if (!userId) {
-      this.unauthorized(res, 'Usuário não autenticado.');
-      return;
-    }
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        this.unauthorized(res, 'Usuário não autenticado.');
+        return;
+      }
 
-    const result = await this.listUserPartnersUseCase.execute({ userId });
-    if (result.isFailure) {
-      this.badRequest(res, result.getError());
-      return;
+      const result = await this.listUserPartnersUseCase.execute({ userId });
+      if (result.isFailure) {
+        this.badRequest(res, result.getError());
+        return;
+      }
+      this.ok(res, result.getValue());
+    } catch (error) {
+      console.error('[PartnerController.listUserPartners] Erro inesperado:', error);
+      this.serverError(res, 'Erro interno ao listar estabelecimentos do usuário.');
     }
-    this.ok(res, result.getValue());
   }
 
   async listAdminPartners(req: Request, res: Response): Promise<void> {
-    const adminUserId = req.user?.id;
-    if (!adminUserId) {
-      this.unauthorized(res, 'Usuário não autenticado.');
-      return;
-    }
+    try {
+      const adminUserId = req.user?.id;
+      if (!adminUserId) {
+        this.unauthorized(res, 'Usuário não autenticado.');
+        return;
+      }
 
-    const result = await this.listAdminPartnersUseCase.execute({ adminUserId });
-    if (result.isFailure) {
-      this.badRequest(res, result.getError());
-      return;
+      const result = await this.listAdminPartnersUseCase.execute({ adminUserId });
+      if (result.isFailure) {
+        this.badRequest(res, result.getError());
+        return;
+      }
+      this.ok(res, result.getValue());
+    } catch (error) {
+      console.error('[PartnerController.listAdminPartners] Erro inesperado:', error);
+      this.serverError(res, 'Erro interno ao listar estabelecimentos para moderação.');
     }
-    this.ok(res, result.getValue());
   }
 
   async listPublicPartners(req: Request, res: Response): Promise<void> {
-    const result = await this.listPublicPartnersUseCase.execute();
-    if (result.isFailure) {
-      this.badRequest(res, result.getError());
-      return;
+    try {
+      const result = await this.listPublicPartnersUseCase.execute();
+      if (result.isFailure) {
+        this.badRequest(res, result.getError());
+        return;
+      }
+      this.ok(res, result.getValue());
+    } catch (error) {
+      console.error('[PartnerController.listPublicPartners] Erro inesperado:', error);
+      this.serverError(res, 'Erro interno ao listar parceiros públicos.');
     }
-    this.ok(res, result.getValue());
   }
 }
